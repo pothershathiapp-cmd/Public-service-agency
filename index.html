@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Service Agency</title>
+    
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIlB1YmxpYyBTZXJ2aWNlIEFnZW5jeSIsCiAgInNob3J0X25hbWUiOiAiUFNBIiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmZmZkZmYiLAogICJ0aGVtZV9jb2xvciI6ICIjNmY0MmUxIgp9">
+
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6f42e1; /* আধুনিক ভায়োলেট কালার */
+            --secondary: #00d28d; /* ভাইব্রেন্ট গ্রিন */
+            --warning: #ff9f43;
+            --danger: #ff4757;
+            --bg: #f8f9fd;
+            --text: #2f3542;
+        }
+
+        body { 
+            font-family: 'Hind Siliguri', sans-serif; 
+            margin: 0; 
+            background: var(--bg); 
+            color: var(--text);
+            padding-bottom: 80px; /* For bottom space */
+        }
+
+        /* Modern Header with Banner */
+        .hero {
+            background: linear-gradient(135deg, var(--primary), #a29bfe);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 4px 15px rgba(111, 66, 225, 0.3);
+        }
+
+        .hero h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 1px; }
+        .hero p { opacity: 0.9; margin: 5px 0; font-size: 14px; }
+
+        .container { max-width: 500px; margin: auto; padding: 15px; }
+
+        /* Install App Button */
+        #installBtn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 15px;
+            font-weight: 700;
+            margin-top: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        /* Admin Section Box */
+        #adminPanel {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border: 2px dashed var(--primary);
+        }
+
+        h3 { color: var(--primary); margin-top: 0; border-left: 4px solid var(--primary); padding-left: 10px; }
+
+        input, select, textarea {
+            width: 100%; padding: 12px; margin: 8px 0;
+            border: 1px solid #ddd; border-radius: 12px;
+            font-size: 15px; box-sizing: border-box; background: #fdfdfd;
+        }
+
+        /* Post Card Styling */
+        .post-card {
+            background: white;
+            margin-bottom: 25px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            position: relative;
+            transition: transform 0.3s;
+        }
+
+        .post-card img { width: 100%; height: 230px; object-fit: cover; }
+
+        .category-badge {
+            position: absolute;
+            top: 15px; left: 15px;
+            background: var(--primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .post-info { padding: 18px; }
+        .post-info h2 { margin: 0; font-size: 22px; color: #1e272e; font-weight: 700; }
+        .post-info .loc { font-size: 14px; color: #747d8c; margin: 5px 0; display: flex; align-items: center; }
+        .post-info p { font-size: 15px; line-height: 1.6; color: #57606f; }
+
+        /* Action Buttons */
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; }
+        .btn {
+            flex: 1; padding: 14px; border-radius: 12px;
+            text-decoration: none; font-weight: bold; text-align: center;
+            display: flex; align-items: center; justify-content: center; font-size: 15px;
+        }
+        .btn-call { background: var(--primary); color: white; box-shadow: 0 5px 15px rgba(111, 66, 225, 0.3); }
+        .btn-wa { background: var(--secondary); color: white; box-shadow: 0 5px 15px rgba(0, 210, 141, 0.3); }
+
+        .delete-btn { background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; margin-top: 10px; }
+
+        /* Floating Admin Login */
+        .admin-lock {
+            position: fixed; bottom: 20px; right: 20px;
+            background: #fff; width: 40px; height: 40px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); cursor: pointer; font-size: 12px; opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <h1>PSA</h1>
+    <p>পাবলিক সার্ভিস এজেন্সি - আপনার হাতের মুঠোয় সব সমাধান</p>
+    <button id="installBtn">📥 অ্যাপটি ডাউনলোড করুন</button>
+</div>
+
+<div class="container">
+    <div id="adminPanel">
+        <h3>নতুন পোস্ট তৈরি করুন</h3>
+        <input type="text" id="title" placeholder="টাইটেল (যেমন: জরুরি প্লাম্বার লাগবে)">
+        <select id="category">
+            <option value="বাসস্থান">🏠 রুম রেন্ট / প্রপার্টি</option>
+            <option value="কর্মসংস্থান">💼 চাকরি / বিজনেস প্ল্যান</option>
+            <option value="সার্ভিস">🛠️ ইলেকট্রিশিয়ান / প্লাম্বার</option>
+            <option value="কেনাবেচা">🛒 ওল্ড প্রোডাক্ট সেল</option>
+            <option value="আপডেট">📢 নতুন খবর ও আপডেট</option>
+        </select>
+        <input type="text" id="location" placeholder="লোকেশন (যেমন: সোনারপুর, কলকাতা)">
+        <textarea id="desc" rows="3" placeholder="বিস্তারিত এখানে লিখুন..."></textarea>
+        <label style="font-size: 13px; font-weight: bold; color: var(--primary);">ছবি আপলোড করুন:</label>
+        <input type="file" id="imgFile" accept="image/*">
+        <button onclick="uploadAndSave()" id="uploadBtn" class="btn btn-call" style="width:100%; margin-top:10px;">লাইভ পোস্ট করুন</button>
+    </div>
+
+    <div id="postContainer">ডেটা লোড হচ্ছে...</div>
+</div>
+
+<div class="admin-lock" onclick="checkAdmin()">🔓</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-storage-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyBzPB54UFETqwp44RLLG7OCieuBrcLrED8",
+        authDomain: "business-mart-ce95b.firebaseapp.com",
+        projectId: "business-mart-ce95b",
+        storageBucket: "business-mart-ce95b.firebasestorage.app",
+        messagingSenderId: "170861890839",
+        appId: "1:170861890839:web:0c08c0c7eff0866f533b52",
+        measurementId: "G-R85X333BEJ"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const storage = firebase.storage();
+
+    let isAdmin = false;
+
+    function checkAdmin() {
+        let pass = prompt("এডমিন পাসওয়ার্ড দিন:");
+        if (pass === "787648255") {
+            isAdmin = true;
+            document.getElementById('adminPanel').style.display = 'block';
+            document.getElementById('adminPanel').scrollIntoView();
+        } else {
+            alert("ভুল পাসওয়ার্ড!");
+        }
+    }
+
+    async function uploadAndSave() {
+        const file = document.getElementById('imgFile').files[0];
+        const title = document.getElementById('title').value;
+        const category = document.getElementById('category').value;
+        const location = document.getElementById('location').value;
+        const desc = document.getElementById('desc').value;
+        const btn = document.getElementById('uploadBtn');
+
+        if(!title || !location) return alert("দয়া করে টাইটেল এবং লোকেশন দিন");
+
+        btn.disabled = true;
+        btn.innerText = "প্রসেসিং হচ্ছে...";
+
+        let imgUrl = "";
+        try {
+            if(file) {
+                const storageRef = storage.ref('images/' + Date.now() + "_" + file.name);
+                await storageRef.put(file);
+                imgUrl = await storageRef.getDownloadURL();
+            }
+
+            await db.collection("psa_posts").add({
+                title, category, location, desc, imgUrl,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            alert("সফলভাবে পোস্ট করা হয়েছে!");
+            window.location.reload();
+        } catch (error) {
+            console.error(error);
+            alert("কিছু একটা ভুল হয়েছে!");
+            btn.disabled = false;
+            btn.innerText = "আবার চেষ্টা করুন";
+        }
+    }
+
+    function loadPosts() {
+        db.collection("psa_posts").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
+            let html = "";
+            if(snapshot.empty) html = "<p style='text-align:center; padding:20px;'>কোনো পোস্ট নেই।</p>";
+            
+            snapshot.forEach((doc) => {
+                const d = doc.data();
+                html += `
+                    <div class="post-card">
+                        <span class="category-badge">${d.category}</span>
+                        <img src="${d.imgUrl || 'https://via.placeholder.com/500x300?text=Public+Service+Agency'}" alt="Image">
+                        <div class="post-info">
+                            <h2>${d.title}</h2>
+                            <div class="loc">📍 ${d.location}</div>
+                            <p>${d.desc}</p>
+                            <div class="btn-group">
+                                <a href="tel:6289071110" class="btn btn-call">📞 Call Agent</a>
+                                <a href="https://wa.me/916289071110?text=I am interested in: ${d.title} at ${d.location}" class="btn btn-wa">💬 WhatsApp</a>
+                            </div>
+                            ${isAdmin ? `<button onclick="deletePost('${doc.id}')" class="delete-btn">🗑 ডিলিট পোস্ট</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('postContainer').innerHTML = html;
+        });
+    }
+
+    function deletePost(id) {
+        if(confirm("আপনি কি নিশ্চিত এটি ডিলিট করবেন?")) {
+            db.collection("psa_posts").doc(id).delete();
+        }
+    }
+
+    // Run Load
+    loadPosts();
+
+    // PWA Install Script
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('installBtn').style.display = 'block';
+    });
+
+    document.getElementById('installBtn').addEventListener('click', () => {
+        if(deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choice) => {
+                if(choice.outcome === 'accepted') document.getElementById('installBtn').style.display = 'none';
+                deferredPrompt = null;
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
